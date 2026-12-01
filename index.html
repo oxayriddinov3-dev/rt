@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PayFlow — To‘lov va Moliya Ilovasi</title>
+<style>
+  :root {
+    --bg: #f3f6fa;
+    --card: #ffffff;
+    --text: #101828;
+    --muted: #667085;
+    --teal: #00b8b0;
+    --teal-dark: #00948e;
+    --navy: #0f172a;
+    --success: #12b76a;
+    --danger: #f04438;
+    --border: #e4e7ec;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; line-height: 1.45; }
+  .app { max-width: 980px; margin: 0 auto; display: grid; gap: 16px; }
+
+  .topbar {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--teal), #0077b6);
+    color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 1.05rem;
+  }
+  .brand-title { font-weight: 700; font-size: 1.1rem; }
+  .brand-sub { font-size: 0.78rem; color: var(--muted); }
+  .pill {
+    background: #ecfdf3; color: #027a48; font-size: 0.78rem; font-weight: 600;
+    padding: 5px 10px; border-radius: 999px;
+  }
+
+  .cards-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .bank-card {
+    border-radius: 18px; padding: 18px; color: #fff; position: relative;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #00897b 100%);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14); display: flex; flex-direction: column; justify-content: space-between; min-height: 152px;
+  }
+  .bank-card.alt {
+    background: linear-gradient(135deg, #00796b 0%, #00b8b0 100%);
+  }
+  .card-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; opacity: 0.9; }
+  .card-bal { font-size: 1.45rem; font-weight: 800; margin: 12px 0 6px; letter-spacing: 0.3px; }
+  .card-num { font-family: monospace; font-size: 0.95rem; opacity: 0.92; }
+
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-weight: 600; font-size: 0.88rem; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+  }
+  h2 { font-size: 1.05rem; margin-bottom: 12px; }
+  .hidden { display: none !important; }
+
+  .service-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+  .service-tile {
+    border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: left;
+    background: #f9fafb; cursor: pointer; transition: 0.15s;
+  }
+  .service-tile:hover, .service-tile.selected {
+    border-color: var(--teal); background: #f0fdfa;
+  }
+  .service-name { font-weight: 700; font-size: 0.86rem; margin-top: 4px; }
+  .service-hint { font-size: 0.74rem; color: var(--muted); }
+
+  .form-group { margin-bottom: 11px; }
+  label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+  input, select {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #d0d5dd; font-size: 0.92rem;
+  }
+  input:focus, select:focus { outline: 2px solid rgba(0, 184, 176, 0.25); border-color: var(--teal); }
+  .btn-primary {
+    width: 100%; padding: 11px 14px; border-radius: 10px; border: none;
+    background: var(--teal); color: #fff; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+  }
+  .btn-primary:hover { background: var(--teal-dark); }
+  .btn-ghost {
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: #f9fafb; color: var(--text); font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  }
+
+  .qr-box {
+    border: 1px dashed #98a2b3; border-radius: 14px; padding: 16px; text-align: center;
+    background: #f8fafc; margin-bottom: 12px;
+  }
+  .qr-code {
+    display: inline-block; padding: 10px 14px; border-radius: 10px; background: #fff;
+    border: 1px solid var(--border); font-family: monospace; font-weight: 700; margin: 8px 0;
+  }
+
+  .tx-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
+  .tx-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 11px 12px; border: 1px solid var(--border); border-radius: 12px; background: #fcfcfd;
+  }
+  .tx-title { font-weight: 700; font-size: 0.9rem; }
+  .tx-sub { font-size: 0.76rem; color: var(--muted); }
+  .amt-out { color: var(--danger); font-weight: 700; white-space: nowrap; }
+  .amt-in { color: var(--success); font-weight: 700; white-space: nowrap; }
+  .msg-banner {
+    padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 600;
+    background: #ecfdf3; color: #027a48; border: 1px solid #abefc6;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">PF</div>
+      <div>
+        <div class="brand-title">PayFlow</div>
+        <div class="brand-sub">Kartalar, o‘tkazmalar va xizmatlar to‘lovi</div>
+      </div>
+    </div>
+    <div class="pill" id="totalBalancePill">Umumiy balans: 0 so‘m</div>
+  </div>
+
+  <div class="cards-strip" id="cardsStrip"></div>
+
+  <div id="statusBanner" class="msg-banner hidden"></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="transfer">Karta o‘tkazmasi</button>
+    <button class="tab-btn" data-tab="payments">To‘lovlar va xizmatlar</button>
+    <button class="tab-btn" data-tab="qr">QR To‘lov</button>
+    <button class="tab-btn" data-tab="topup">Balansni to‘ldirish</button>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <!-- 1. KARTA O'TKAZMASI -->
+      <div class="card tab-panel" id="panel-transfer">
+        <h2>Kartadan kartaga o‘tkazma</h2>
+        <form id="transferForm">
+          <div class="form-group">
+            <label for="trFrom">Qaysi kartadan</label>
+            <select id="trFrom"></select>
+          </div>
+          <div class="form-group">
+            <label for="trCard">Qabul qiluvchi karta (16 raqam)</label>
+            <input type="text" id="trCard" maxlength="19" placeholder="8600 1234 5678 9012" required />
+          </div>
+          <div class="form-group">
+            <label for="trAmount">Summa (so‘m)</label>
+            <input type="number" id="trAmount" min="1000" step="100" placeholder="100000" required />
+          </div>
+          <div class="form-group">
+            <label for="trComment">Xabar (ixtiyoriy)</label>
+            <input type="text" id="trComment" placeholder="Tushlik yoki xizmat uchun" />
+          </div>
+          <button type="submit" class="btn-primary">O‘tkazmani yuborish</button>
+        </form>
+      </div>
+
+      <!-- 2. TO'LOVLAR VA XIZMATLAR -->
+      <div class="card tab-panel hidden" id="panel-payments">
+        <h2>Xizmatni tanlang</h2>
+        <div class="service-grid" style="margin-bottom:14px;" id="serviceGrid"></div>
+        <form id="payForm">
+          <div class="form-group">
+            <label for="payCard">To‘lov kartasi</label>
+            <select id="payCard"></select>
+          </div>
+          <div class="form-group">
+            <label id="payAccountLabel" for="payAccount">Hisob raqam / Telefon</label>
+            <input type="text" id="payAccount" placeholder="90 123 45 67" required />
+          </div>
+          <div class="form-group">
+            <label for="payAmount">To‘lov summasi (so‘m)</label>
+            <input type="number" id="payAmount" min="500" step="100" placeholder="50000" required />
+          </div>
+          <button type="submit" class="btn-primary" id="paySubmitBtn">To‘lash</button>
+        </form>
+      </div>
+
+      <!-- 3. QR TO'LOV -->
+      <div class="card tab-panel hidden" id="panel-qr">
+        <h2>QR-kod orqali to‘lov</h2>
+        <div class="qr-box">
+          <div class="tx-sub">Skanerlangan savdo nuqtasi</div>
+          <div class="qr-code" id="qrMerchantName">KORZINKA • KASSA #04</div>
+          <div><button type="button" class="btn-ghost" id="cycleQrBtn">Boshqa QR kodni skanerlash</button></div>
+        </div>
+        <form id="qrForm">
+          <div class="form-group">
+            <label for="qrCard">Karta</label>
+            <select id="qrCard"></select>
+          </div>
+          <div class="form-group">
+            <label for="qrAmount">Xarid summasi (so‘m)</label>
+            <input type="number" id="qrAmount" min="500" step="100" placeholder="75000" required />
+          </div>
+          <button type="submit" class="btn-primary">QR orqali to‘lash</button>
+        </form>
+      </div>
+
+      <!-- 4. BALANSNI TO'LDIRISH -->
+      <div class="card tab-panel hidden" id="panel-topup">
+        <h2>Kartani to‘ldirish</h2>
+        <form id="topupForm">
+          <div class="form-group">
+            <label for="topupCard">Qaysi kartaga</label>
+            <select id="topupCard"></select>
+          </div>
+          <div class="form-group">
+            <label for="topupAmount">Summa (so‘m)</label>
+            <input type="number" id="topupAmount" min="1000" step="100" placeholder="500000" required />
+          </div>
+          <div class="form-group">
+            <label for="topupSource">Manba</label>
+            <input type="text" id="topupSource" value="Ish haqi / O‘tkazma" />
+          </div>
+          <button type="submit" class="btn-primary">Balansni oshirish</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MONITORING / TARIX -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
+        <h2 style="margin:0;">Monitoring</h2>
+        <button type="button" class="btn-ghost" id="resetBtn">Namuna ma’lumotlar</button>
+      </div>
+      <div class="tx-list" id="txList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const KEY = "payflow_demo_v1";
+  const services = [
+    { id: "mobile", name: "Mobil aloqa", hint: "Ucell, Uzmobile, Beeline", label: "Telefon raqam (90xxxxxxx)" },
+    { id: "internet", name: "Internet", hint: "Uy va optik tarmoq", label: "Shaxsiy hisob raqam" },
+    { id: "elec", name: "Elektr energiya", hint: "HET / Hududiy elektr", label: "Hisob raqam" },
+    { id: "gas", name: "Tabiiy gaz", hint: "Hududgazta’minot", label: "Abonent raqam" }
+  ];
+  const qrMerchants = [
+    "KORZINKA • KASSA #04",
+    "HAVAS MARKET • FILIAL 12",
+    "CAFE BON • TO‘LOV NUQTASI",
+    "TEXNOMART • KASSA #02"
+  ];
+
+  const initialState = {
+    cards: [
+      { id: "c1", name: "Asosiy karta", number: "8600 51** **** 4821", balance: 3250000, theme: "" },
+      { id: "c2", name: "Kundalik xarajat", number: "9860 19** **** 7730", balance: 850000, theme: "alt" }
+    ],
+    txs: [
+      { id: 1, title: "Ish haqi tushumi", sub: "Asosiy karta • 2026-12-01", amount: 3250000, type: "in" },
+      { id: 2, title: "Mobil aloqa", sub: "90 123 45 67 • 2026-12-01", amount: 45000, type: "out" },
+      { id: 3, title: "KORZINKA • KASSA #04", sub: "QR To‘lov • 2026-12-01", amount: 128000, type: "out" }
+    ]
+  };
+
+  let state = loadState();
+  let selectedService = services[0];
+  let qrIndex = 0;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return structuredClone(initialState);
+      const parsed = JSON.parse(raw);
+      return parsed?.cards && parsed?.txs ? parsed : structuredClone(initialState);
+    } catch {
+      return structuredClone(initialState);
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  }
+
+  function fmt(n) {
+    return new Intl.NumberFormat("uz-UZ").format(Math.round(n)) + " so‘m";
+  }
+
+  function showBanner(text, isError = false) {
+    const el = document.getElementById("statusBanner");
+    el.textContent = text;
+    el.style.background = isError ? "#fef3f2" : "#ecfdf3";
+    el.style.color = isError ? "#b42318" : "#027a48";
+    el.style.borderColor = isError ? "#fecdca" : "#abefc6";
+    el.classList.remove("hidden");
+  }
+
+  function renderCards() {
+    const total = state.cards.reduce((a, c) => a + c.balance, 0);
+    document.getElementById("totalBalancePill").textContent = "Umumiy balans: " + fmt(total);
+
+    document.getElementById("cardsStrip").innerHTML = state.cards.map(c => `
+      <div class="bank-card ${c.theme}">
+        <div class="card-top">
+          <span>${c.name}</span>
+          <span>UZCARD / HUMO</span>
+        </div>
+        <div class="card-bal">${fmt(c.balance)}</div>
+        <div class="card-num">${c.number}</div>
+      </div>
+    `).join("");
+
+    const opts = state.cards.map(c => `<option value="${c.id}">${c.name} (${fmt(c.balance)})</option>`).join("");
+    ["trFrom", "payCard", "qrCard", "topupCard"].forEach(id => {
+      document.getElementById(id).innerHTML = opts;
+    });
+  }
+
+  function renderServices() {
+    document.getElementById("serviceGrid").innerHTML = services.map(s => `
+      <button type="button" class="service-tile ${s.id === selectedService.id ? "selected" : ""}" data-sid="${s.id}">
+        <div class="service-name">${s.name}</div>
+        <div class="service-hint">${s.hint}</div>
+      </button>
+    `).join("");
+
+    document.querySelectorAll(".service-tile").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedService = services.find(x => x.id === btn.dataset.sid);
+        document.getElementById("payAccountLabel").textContent = selectedService.label;
+        document.getElementById("paySubmitBtn").textContent = selectedService.name + " — To‘lash";
+        renderServices();
+      });
+    });
+  }
+
+  function renderTx() {
+    document.getElementById("txList").innerHTML = state.txs.map(t => `
+      <div class="tx-row">
+        <div>
+          <div class="tx-title">${escapeHtml(t.title)}</div>
+          <div class="tx-sub">${escapeHtml(t.sub)}</div>
+        </div>
+        <div class="${t.type === "in" ? "amt-in" : "amt-out"}">
+          ${t.type === "in" ? "+" : "-"}${fmt(t.amount)}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  function spend(cardId, amount, title, sub) {
+    const card = state.cards.find(c => c.id === cardId);
+    if (!card || card.balance < amount) {
+      showBanner("Kartada mablag‘ yetarli emas.", true);
+      return false;
+    }
+    card.balance -= amount;
+    state.txs.unshift({ id: Date.now(), title, sub, amount, type: "out" });
+    saveState();
+    renderCards();
+    renderTx();
+    showBanner(`${title} muvaffaqiyatli bajarildi (${fmt(amount)}).`);
+    return true;
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById("panel-" + btn.dataset.tab).classList.remove("hidden");
+    });
+  });
+
+  document.getElementById("trCard").addEventListener("input", e => {
+    const digits = e.target.value.replace(/\D/g, "").slice(0, 16);
+    e.target.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+  });
+
+  document.getElementById("transferForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const cardId = document.getElementById("trFrom").value;
+    const target = document.getElementById("trCard").value.trim();
+    const amount = Number(document.getElementById("trAmount").value);
+    const comment = document.getElementById("trComment").value.trim();
+    const cleanDigits = target.replace(/\s/g, "");
+    if (cleanDigits.length < 16) {
+      showBanner("16 xonali karta raqamini kiriting.", true);
+      return;
+    }
+    const masked = cleanDigits.slice(0, 4) + " " + cleanDigits.slice(4, 6) + "** **** " + cleanDigits.slice(-4);
+    const sub = comment ? `${masked} • ${comment}` : masked;
+    if (spend(cardId, amount, "Karta o‘tkazmasi", sub)) e.target.reset();
+  });
+
+  document.getElementById("payForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const cardId = document.getElementById("payCard").value;
+    const acc = document.getElementById("payAccount").value.trim();
+    const amount = Number(document.getElementById("payAmount").value);
+    if (spend(cardId, amount, selectedService.name, `Hisob: ${acc}`)) e.target.reset();
+  });
+
+  document.getElementById("cycleQrBtn").addEventListener("click", () => {
+    qrIndex = (qrIndex + 1) % qrMerchants.length;
+    document.getElementById("qrMerchantName").textContent = qrMerchants[qrIndex];
+  });
+
+  document.getElementById("qrForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const cardId = document.getElementById("qrCard").value;
+    const amount = Number(document.getElementById("qrAmount").value);
+    if (spend(cardId, amount, qrMerchants[qrIndex], "QR To‘lov")) e.target.reset();
+  });
+
+  document.getElementById("topupForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const cardId = document.getElementById("topupCard").value;
+    const amount = Number(document.getElementById("topupAmount").value);
+    const source = document.getElementById("topupSource").value.trim() || "To‘ldirish";
+    const card = state.cards.find(c => c.id === cardId);
+    if (!card || amount <= 0) return;
+    card.balance += amount;
+    state.txs.unshift({ id: Date.now(), title: "Balans to‘ldirildi", sub: `${card.name} • ${source}`, amount, type: "in" });
+    saveState();
+    renderCards();
+    renderTx();
+    showBanner(`Balans ${fmt(amount)} ga to‘ldirildi.`);
+    e.target.reset();
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    state = structuredClone(initialState);
+    saveState();
+    renderCards();
+    renderTx();
+    showBanner("Namuna ma’lumotlar tiklandi.");
+  });
+
+  renderCards();
+  renderServices();
+  renderTx();
+</script>
+</body>
+</html>
